@@ -1,0 +1,13 @@
+{
+  "name": "cloud-env-marketplace",
+  "plugins": [
+    {
+      "name": "cloud-env",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Per-repo tmux environments that outlive ZCode: one detached session named agenv-<sha8> per repo, optional SSH host so the env lives on the server, plus exec, status, logs, ports, and stop. Requires tmux on the local machine or the SSH host. Not affiliated with OpenAI.",
+      "displayName": "Cloud Env",
+      "category": "developer-tools"
+    }
+  ]
+}

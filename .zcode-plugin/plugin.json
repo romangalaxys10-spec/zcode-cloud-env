@@ -1,0 +1,8 @@
+{
+  "name": "cloud-env",
+  "version": "0.1.0",
+  "description": "Per-repo tmux environments that outlive ZCode: one detached session named agenv-<sha8> per repo, optional SSH host so the env lives on the server, plus exec, status, logs, ports, and stop. Close the laptop and the build continues.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}
