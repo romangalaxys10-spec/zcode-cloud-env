@@ -154,11 +154,12 @@ def cmd_start(a: argparse.Namespace) -> None:
 
 
 def cmd_exec(a: argparse.Namespace) -> None:
+    command = " ".join(a.command)
     reg = load_registry()
     name = session_name(a.repo)
     host = find_entry(reg, name).get("host", "")
     if host:
-        qname, qcmd = shlex.quote(name), shlex.quote(a.command)
+        qname, qcmd = shlex.quote(name), shlex.quote(command)
         script = f"tmux send-keys -t {qname} -l {qcmd} C-m && sleep {a.wait} && tmux capture-pane -t {qname} -p"
         r = run_tmux_remote(host, script)
         if r.returncode != 0:
@@ -169,7 +170,7 @@ def cmd_exec(a: argparse.Namespace) -> None:
         r = tmux(None, "has-session", "-t", name)
         if r.returncode != 0:
             die(f"session {name} not running; start it first", 4)
-        tmux(None, "send-keys", "-t", name, "-l", a.command, "C-m")
+        tmux(None, "send-keys", "-t", name, "-l", command, "C-m")
         time.sleep(a.wait)
         r = tmux(None, "capture-pane", "-t", name, "-p")
         if r.returncode != 0:
@@ -215,6 +216,7 @@ def _kill(reg: dict, name: str) -> None:
         if r.returncode != 0:
             die(f"remote kill failed: {(r.stderr or r.stdout or '').strip()}", 4)
     else:
+        check_tmux_local()
         r = tmux(None, "kill-session", "-t", name)
         if r.returncode != 0:
             die(f"session {name} not running: {(r.stderr or '').strip()}", 4)
@@ -335,7 +337,7 @@ def main() -> None:
 
     ep = sub.add_parser("exec", help="run a command in the session, print the pane")
     ep.add_argument("--repo", required=True)
-    ep.add_argument("--", dest="command", required=True, help="command to send to the pane")
+    ep.add_argument("command", nargs="+", help="command to send to the pane (usually after --)")
     ep.add_argument("--wait", type=float, default=1.5, help="seconds to wait before capture")
     ep.set_defaults(func=cmd_exec)
 
